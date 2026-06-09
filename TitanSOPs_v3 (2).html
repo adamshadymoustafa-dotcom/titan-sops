@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Titan SOPs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a1018;
+  --surface: #0f1923;
+  --surface2: #142030;
+  --surface3: #1a2840;
+  --border: #1e2d3d;
+  --border2: #243650;
+  --orange: #f97316;
+  --orange-dim: #7c3a0e;
+  --orange-bg: #1a1008;
+  --text: #e2e8f0;
+  --text2: #94a3b8;
+  --text3: #4a6080;
+  --green: #22c55e;
+  --green-bg: #0a2015;
+  --green-border: #134d2a;
+  --yellow: #eab308;
+  --yellow-bg: #1a1500;
+  --yellow-border: #3d3000;
+  --red: #ef4444;
+  --red-bg: #1a0808;
+  --red-border: #4d1515;
+  --blue: #3b82f6;
+  --blue-bg: #0a1428;
+  --blue-border: #1e3a5f;
+  --note-bg: #0f1a0a;
+  --note-border: #1a3010;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Barlow', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+/* ── TOPBAR ── */
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); height: 52px; display: flex; align-items: center; padding: 0 24px; gap: 16px; position: sticky; top: 0; z-index: 200; flex-shrink: 0; }
+.logo { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.1em; color: var(--text); text-transform: uppercase; white-space: nowrap; cursor: pointer; }
+.logo span { color: var(--orange); }
+.topbar-divider { width: 1px; height: 20px; background: var(--border); }
+.topbar-project { flex: 1; display: flex; align-items: center; gap: 10px; }
+.topbar-project-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.topbar-project-meta { font-size: 12px; color: var(--text3); }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.progress-pill { background: var(--surface2); border: 1px solid var(--border); border-radius: 99px; padding: 4px 12px; font-size: 11px; color: var(--orange); font-weight: 600; letter-spacing: 0.03em; }
+.btn-projects { background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 6px 14px; font-size: 12px; font-weight: 500; color: var(--text2); cursor: pointer; font-family: 'Barlow', sans-serif; transition: all 0.15s; }
+.btn-projects:hover { background: var(--surface3); color: var(--text); }
+
+/* ── VIEWS ── */
+.view { display: none; }
+.view.active { display: flex; flex: 1; }
+
+/* ── DASHBOARD ── */
+#dashboard { flex-direction: column; padding: 32px; max-width: 1100px; width: 100%; margin: 0 auto; }
+.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+.dash-title { font-family: 'Barlow Condensed', sans-serif; font-size: 26px; font-weight: 700; color: var(--text); }
+.btn-new { background: var(--orange); border: none; border-radius: 6px; padding: 9px 18px; font-size: 13px; font-weight: 600; color: #0a0a0a; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transition: opacity 0.15s; }
+.btn-new:hover { opacity: 0.85; }
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.project-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; cursor: pointer; transition: border-color 0.15s; }
+.project-card:hover { border-color: var(--border2); }
+.project-card.active-project { border-color: var(--orange); }
+.pc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.pc-name { font-family: 'Barlow Condensed', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.pc-address { font-size: 12px; color: var(--text2); }
+.pc-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+.pc-badge.charleston { background: #1a2840; color: #60a5fa; border: 1px solid #1e3a5f; }
+.pc-badge.berkeley { background: #0a2015; color: #4ade80; border: 1px solid #134d2a; }
+.pc-badge.dorchester { background: #1a1500; color: #facc15; border: 1px solid #3d3000; }
+.pc-meta { display: flex; gap: 16px; margin-bottom: 14px; }
+.pc-meta-item { font-size: 11px; color: var(--text3); }
+.pc-meta-item span { color: var(--text2); }
+.pc-progress-bar-bg { background: var(--surface3); border-radius: 99px; height: 5px; margin-bottom: 6px; }
+.pc-progress-bar-fill { background: var(--orange); border-radius: 99px; height: 5px; transition: width 0.4s; }
+.pc-progress-label { font-size: 11px; color: var(--text3); display: flex; justify-content: space-between; }
+.pc-actions { display: flex; gap: 8px; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 12px; }
+.pc-btn { font-size: 11px; font-family: 'Barlow', sans-serif; padding: 5px 12px; border-radius: 5px; cursor: pointer; border: 1px solid var(--border); background: var(--surface2); color: var(--text2); transition: all 0.15s; }
+.pc-btn:hover { color: var(--text); border-color: var(--border2); }
+.pc-btn.open { background: var(--orange-bg); border-color: var(--orange-dim); color: var(--orange); }
+.pc-btn.open:hover { opacity: 0.85; }
+.pc-btn.danger:hover { color: var(--red); border-color: var(--red-border); }
+.empty-state { grid-column: 1/-1; text-align: center; padding: 60px 20px; color: var(--text3); }
+.empty-state h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; color: var(--text2); margin-bottom: 8px; }
+.empty-state p { font-size: 13px; }
+
+/* ── MODAL ── */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; padding: 28px; width: 480px; max-width: 95vw; }
+.modal-title { font-family: 'Barlow Condensed', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 20px; }
+.form-row { margin-bottom: 16px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: block; letter-spacing: 0.03em; }
+.form-input, .form-select { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: 6px; padding: 9px 12px; font-size: 13px; color: var(--text); font-family: 'Barlow', sans-serif; outline: none; transition: border-color 0.15s; }
+.form-input:focus, .form-select:focus { border-color: var(--orange); }
+.form-select option { background: var(--surface2); }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+.btn-cancel { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 16px; font-size: 13px; color: var(--text2); cursor: pointer; font-family: 'Barlow', sans-serif; }
+.btn-cancel:hover { color: var(--text); }
+.btn-save { background: var(--orange); border: none; border-radius: 6px; padding: 8px 18px; font-size: 13px; font-weight: 600; color: #0a0a0a; cursor: pointer; font-family: 'Barlow', sans-serif; }
+.btn-save:hover { opacity: 0.85; }
+
+/* ── PROJECT VIEW ── */
+#project-view { flex: 1; }
+.layout { display: flex; flex: 1; height: calc(100vh - 52px); }
+.sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 0; flex-shrink: 0; overflow-y: auto; }
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.sidebar-section { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; padding: 12px 20px 6px; margin-top: 4px; }
+.sidebar-item { display: flex; align-items: center; gap: 10px; padding: 9px 20px; cursor: pointer; transition: all 0.15s; border-left: 2px solid transparent; font-size: 13px; color: var(--text2); }
+.sidebar-item:hover { background: var(--surface2); color: var(--text); }
+.sidebar-item.active { background: var(--surface2); color: var(--text); border-left-color: var(--orange); }
+.sidebar-item .phase-num { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; color: var(--orange); min-width: 20px; }
+.sidebar-item.locked { opacity: 0.4; cursor: not-allowed; }
+.sidebar-item.locked .phase-num { color: var(--text3); }
+.sidebar-progress { margin-left: auto; font-size: 10px; color: var(--text3); }
+.main { flex: 1; padding: 28px 32px; overflow-y: auto; max-width: 900px; }
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── PHASE HEADER ── */
+.phase-eyebrow { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; color: var(--orange); text-transform: uppercase; margin-bottom: 6px; }
+.phase-title { font-family: 'Barlow Condensed', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.phase-desc { font-size: 13px; color: var(--text2); line-height: 1.6; max-width: 680px; margin-bottom: 16px; }
+.progress-block { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 28px; display: flex; align-items: center; gap: 16px; }
+.progress-label { font-size: 12px; color: var(--text2); white-space: nowrap; font-weight: 500; }
+.progress-bar-wrap { flex: 1; background: var(--surface3); border-radius: 99px; height: 6px; }
+.progress-bar-fill { background: var(--orange); border-radius: 99px; height: 6px; transition: width 0.4s ease; }
+.progress-pct { font-family: 'Barlow Condensed', sans-serif; font-size: 14px; font-weight: 700; color: var(--orange); min-width: 36px; text-align: right; }
+
+/* ── SECTIONS ── */
+.section-group { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.section-group.section-complete { border-color: var(--green-border); }
+.section-header { display: flex; align-items: center; gap: 10px; padding: 12px 16px; cursor: pointer; user-select: none; background: var(--surface); transition: background 0.15s; }
+.section-header:hover { background: var(--surface2); }
+.section-group.section-complete .section-header { background: var(--green-bg); }
+.section-letter { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; background: var(--orange); color: #0a0a0a; width: 22px; height: 22px; border-radius: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.section-group.section-complete .section-letter { background: var(--green); }
+.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; text-transform: uppercase; }
+.section-group.section-complete .section-title { color: #86efac; }
+.section-meta { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.section-count { font-size: 11px; color: var(--text3); }
+.section-complete-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; background: var(--green); color: #0a1a0f; padding: 2px 8px; border-radius: 4px; letter-spacing: 0.06em; display: none; }
+.section-group.section-complete .section-complete-badge { display: inline-block; }
+.section-group.section-complete .section-count { display: none; }
+.section-chevron { color: var(--text3); transition: transform 0.2s; flex-shrink: 0; }
+.section-group.section-complete .section-chevron { color: #86efac; }
+.section-group.collapsed .section-chevron { transform: rotate(-90deg); }
+.section-body { border-top: 1px solid var(--border); padding: 12px 16px; }
+.section-group.section-complete .section-body { border-top-color: var(--green-border); }
+.section-group.collapsed .section-body { display: none; }
+
+/* ── STEP CARDS ── */
+.step-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; transition: border-color 0.15s; }
+.step-card:hover { border-color: var(--border2); }
+.step-card.completed { border-color: var(--green-border); background: var(--green-bg); }
+.step-card.open { border-color: var(--border2); }
+.step-header { display: flex; align-items: center; gap: 12px; padding: 13px 16px; cursor: pointer; user-select: none; }
+.step-checkbox { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--border2); flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; cursor: pointer; background: transparent; }
+.step-checkbox:hover { border-color: var(--orange); }
+.step-checkbox.checked { background: var(--green); border-color: var(--green); }
+.step-checkbox svg { display: none; }
+.step-checkbox.checked svg { display: block; }
+.step-num { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; color: var(--orange); min-width: 52px; letter-spacing: 0.04em; }
+.step-card.completed .step-num { color: var(--green); }
+.step-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; line-height: 1.4; }
+.step-card.completed .step-title { color: var(--text2); text-decoration: line-through; text-decoration-color: var(--text3); }
+.step-note-indicator { font-size: 10px; color: var(--green); margin-right: 4px; opacity: 0; transition: opacity 0.2s; }
+.step-note-indicator.visible { opacity: 1; }
+.step-chevron { color: var(--text3); transition: transform 0.2s; flex-shrink: 0; }
+.step-card.open .step-chevron { transform: rotate(180deg); color: var(--orange); }
+.step-body { display: none; padding: 0 16px 16px 62px; border-top: 1px solid var(--border); }
+.step-card.open .step-body { display: block; }
+.step-desc { font-size: 13px; color: var(--text2); line-height: 1.7; margin: 14px 0; }
+.step-bullets { list-style: none; margin: 10px 0; }
+.step-bullets li { font-size: 13px; color: var(--text2); line-height: 1.6; padding: 3px 0 3px 16px; position: relative; }
+.step-bullets li::before { content: ''; position: absolute; left: 4px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: var(--orange); }
+
+/* ── IF/THEN ── */
+.if-group { margin: 8px 0; }
+.if-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px; cursor: pointer; border: 1px solid; user-select: none; transition: opacity 0.15s; }
+.if-toggle:hover { opacity: 0.85; }
+.if-toggle.green { background: var(--green-bg); border-color: var(--green-border); }
+.if-toggle.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); }
+.if-toggle.red { background: var(--red-bg); border-color: var(--red-border); }
+.if-toggle.blue { background: var(--blue-bg); border-color: var(--blue-border); }
+.if-badge { font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; flex-shrink: 0; }
+.if-toggle.green .if-badge { background: var(--green); color: #0a1a0f; }
+.if-toggle.yellow .if-badge { background: var(--yellow); color: #1a1000; }
+.if-toggle.red .if-badge { background: var(--red); color: #1a0808; }
+.if-toggle.blue .if-badge { background: var(--blue); color: #0a1428; }
+.if-label { font-size: 13px; font-weight: 500; flex: 1; }
+.if-toggle.green .if-label { color: #86efac; }
+.if-toggle.yellow .if-label { color: #fde047; }
+.if-toggle.red .if-label { color: #fca5a5; }
+.if-toggle.blue .if-label { color: #93c5fd; }
+.if-chevron { flex-shrink: 0; transition: transform 0.2s; }
+.if-toggle.green .if-chevron { color: #86efac; }
+.if-toggle.yellow .if-chevron { color: #fde047; }
+.if-toggle.red .if-chevron { color: #fca5a5; }
+.if-toggle.blue .if-chevron { color: #93c5fd; }
+.if-group.open .if-chevron { transform: rotate(180deg); }
+.if-body { display: none; padding: 10px 14px 12px; border: 1px solid; border-top: none; border-radius: 0 0 6px 6px; margin-top: -1px; }
+.if-group.open .if-body { display: block; }
+.if-group.open .if-toggle { border-radius: 6px 6px 0 0; }
+.if-body.green { background: var(--green-bg); border-color: var(--green-border); }
+.if-body.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); }
+.if-body.red { background: var(--red-bg); border-color: var(--red-border); }
+.if-body.blue { background: var(--blue-bg); border-color: var(--blue-border); }
+.if-steps { list-style: none; }
+.if-steps li { font-size: 12px; color: var(--text2); line-height: 1.65; padding: 4px 0 4px 16px; position: relative; }
+.if-steps li::before { content: '›'; position: absolute; left: 2px; color: var(--text3); font-size: 14px; line-height: 1.4; }
+.if-steps li strong { color: var(--text); font-weight: 500; }
+
+/* ── TABLES ── */
+.info-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 12px; }
+.info-table tr:nth-child(odd) td { background: var(--surface2); }
+.info-table tr:nth-child(even) td { background: var(--surface); }
+.info-table td { padding: 8px 12px; border: 1px solid var(--border); color: var(--text2); line-height: 1.5; vertical-align: top; }
+.info-table td:first-child { color: var(--orange); font-weight: 500; width: 32%; }
+
+/* ── CALLOUT ── */
+.callout { background: var(--surface2); border: 1px solid var(--border2); border-left: 3px solid var(--orange); border-radius: 6px; padding: 12px 14px; margin: 12px 0; }
+.callout-title { font-size: 12px; font-weight: 600; color: var(--orange); margin-bottom: 8px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.callout ul { list-style: none; }
+.callout ul li { font-size: 12px; color: var(--text2); line-height: 1.6; padding: 2px 0 2px 14px; position: relative; }
+.callout ul li::before { content: '—'; position: absolute; left: 0; color: var(--text3); }
+
+/* ── NOTES ── */
+/* ── NOTES LOG ── */
+.step-note-indicator { font-size: 10px; color: var(--green); margin-right: 4px; opacity: 0; transition: opacity 0.2s; }
+.step-note-indicator.visible { opacity: 1; }
+.notes-section { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
+.notes-toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; margin-bottom: 0; }
+.notes-toggle-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; }
+.notes-toggle-label::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+.notes-count { font-size: 11px; color: var(--green); background: var(--green-bg); border: 1px solid var(--green-border); border-radius: 99px; padding: 1px 8px; }
+.notes-chevron { color: var(--text3); transition: transform 0.2s; margin-left: auto; }
+.notes-section.notes-open .notes-chevron { transform: rotate(180deg); color: var(--green); }
+.notes-body { display: none; margin-top: 12px; }
+.notes-section.notes-open .notes-body { display: block; }
+.notes-log { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.note-post { background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 8px; padding: 12px 14px; position: relative; }
+.note-post-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; gap: 10px; }
+.note-post-title { font-size: 13px; font-weight: 500; color: var(--text); flex: 1; }
+.note-post-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.note-post-time { font-size: 11px; color: var(--text3); white-space: nowrap; }
+.note-post-delete { font-size: 11px; color: var(--text3); cursor: pointer; padding: 2px 6px; border-radius: 4px; border: 1px solid transparent; transition: all 0.15s; background: none; font-family: 'Barlow', sans-serif; }
+.note-post-delete:hover { color: var(--red); border-color: var(--red-border); background: var(--red-bg); }
+.note-post-body { font-size: 13px; color: var(--text2); line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.note-empty { font-size: 12px; color: var(--text3); font-style: italic; padding: 4px 0; }
+.note-composer { background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 12px 14px; }
+.note-composer-title { font-size: 12px; font-weight: 500; color: var(--text3); margin-bottom: 8px; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; }
+.note-input-title { width: 100%; background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--text); font-family: 'Barlow', sans-serif; outline: none; margin-bottom: 8px; transition: border-color 0.15s; }
+.note-input-title:focus { border-color: var(--green); }
+.note-input-title::placeholder { color: var(--text3); }
+.note-input-body { width: 100%; background: var(--note-bg); border: 1px solid var(--note-border); border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--text); font-family: 'Barlow', sans-serif; outline: none; resize: vertical; min-height: 72px; line-height: 1.6; transition: border-color 0.15s; }
+.note-input-body:focus { border-color: var(--green); }
+.note-input-body::placeholder { color: var(--text3); }
+.note-composer-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+.btn-post-note { background: var(--green); border: none; border-radius: 6px; padding: 7px 16px; font-size: 12px; font-weight: 600; color: #0a1a0f; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; letter-spacing: 0.04em; text-transform: uppercase; transition: opacity 0.15s; }
+.btn-post-note:hover { opacity: 0.85; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .main { padding: 16px; }
+  .step-body { padding-left: 16px; }
+  #dashboard { padding: 16px; }
+}
+
+  .county-banner{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:7px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:var(--text2);line-height:1.5}
+  .cb-badge{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+  .cb-badge.charleston{background:#1a2840;color:#60a5fa;border:1px solid #1e3a5f}
+  .cb-badge.berkeley{background:#0a2015;color:#4ade80;border:1px solid #134d2a}
+  .cb-badge.dorchester{background:#1a1500;color:#facc15;border:1px solid #3d3000}
+
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo" onclick="showDashboard()">TITAN <span>SOPs</span></div>
+  <div class="topbar-divider"></div>
+  <div class="topbar-project">
+    <span class="topbar-project-name" id="topbar-project-name">Select a Project</span>
+    <span class="topbar-project-meta" id="topbar-project-meta"></span>
+  </div>
+  <div class="topbar-right">
+    <span id="global-progress-text" style="font-size:12px;color:var(--text3);"></span>
+    <div class="progress-pill" id="global-pct" style="display:none;"></div>
+    <button class="btn-projects" onclick="showDashboard()">⬡ All Projects</button>
+  </div>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div class="view active" id="dashboard-view">
+  <div id="dashboard">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Projects</div>
+        <div style="font-size:13px;color:var(--text3);margin-top:4px;">Select a project to continue or create a new one.</div>
+      </div>
+      <button class="btn-new" id="btn-new-project">+ New Project</button>
+    </div>
+    <div class="projects-grid" id="projects-grid"></div>
+  </div>
+</div>
+
+<!-- PROJECT VIEW -->
+<div class="view" id="project-view">
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sidebar-section">Active Phase</div>
+      <div class="sidebar-item active" onclick="showPhase('phase1')">
+        <span class="phase-num">01</span>Land Acquisition
+        <span class="sidebar-progress" id="sidebar-p1">0/37</span>
+      </div>
+      <div class="sidebar-section">Upcoming</div>
+      <div class="sidebar-item locked"><span class="phase-num">02</span>Design & Engineering</div>
+      <div class="sidebar-item locked"><span class="phase-num">03</span>Permitting</div>
+      <div class="sidebar-item locked"><span class="phase-num">04</span>Site Preparation</div>
+      <div class="sidebar-item locked"><span class="phase-num">05</span>Foundation Systems</div>
+      <div class="sidebar-item locked"><span class="phase-num">06</span>Framing</div>
+      <div class="sidebar-item locked"><span class="phase-num">07</span>MEP Rough-In</div>
+      <div class="sidebar-item locked"><span class="phase-num">08</span>Insulation & Envelope</div>
+      <div class="sidebar-item locked"><span class="phase-num">09</span>Exterior Cladding</div>
+      <div class="sidebar-item locked"><span class="phase-num">10</span>Interior Finishes</div>
+      <div class="sidebar-item locked"><span class="phase-num">11</span>Final Inspections & CO</div>
+      <div class="sidebar-item locked"><span class="phase-num">12</span>Project Closeout</div>
+    </div>
+    <div class="main" id="main-content"></div>
+  </div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="project-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">New Project</div>
+    <div class="form-row">
+      <label class="form-label">Project Name *</label>
+      <input class="form-input" id="f-name" placeholder="e.g. 123 Oak Street Build" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Lot Address *</label>
+      <input class="form-input" id="f-address" placeholder="e.g. 123 Oak Street, Charleston, SC" />
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">County *</label>
+        <select class="form-select" id="f-county">
+          <option value="">Select county...</option>
+          <option value="charleston">Charleston County</option>
+          <option value="berkeley">Berkeley County</option>
+          <option value="dorchester">Dorchester County</option>
+        </select>
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="f-status">
+          <option value="active">Active</option>
+          <option value="on-hold">On Hold</option>
+          <option value="complete">Complete</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:16px;">
+      <label class="form-label">Client Name</label>
+      <input class="form-input" id="f-client" placeholder="e.g. John Smith" />
+    </div>
+    <div class="form-row">
+      <label class="form-label">Start Date</label>
+      <input class="form-input" id="f-date" type="date" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="btn-modal-cancel">Cancel</button>
+      <button class="btn-save" id="btn-modal-save">Save Project</button>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+// ── SOP DATA ─────────────────────────────────────────────────────────────────
+const phases = {
+  phase1: {
+    eyebrow: "Phase 1 of 12",
+    title: "Land Acquisition & Lot Evaluation",
+    desc: "Everything you need to find, evaluate, and close on a buildable residential lot in the Charleston tri-county area. Complete every applicable step before proceeding to Phase 2. Each step expands to show full detail and IF/THEN decision paths.",
+    sections: [
+      { letter:"A", title:"Sourcing Lots", steps:[
+        { num:"Step 01", title:"Search the MLS for vacant residential lots in your target county", desc:"Work with a licensed South Carolina real estate agent or broker to search the MLS for vacant land filtered by county, acreage, zoning classification, and price. Request only lots zoned for single-family residential use. Avoid lots listed as agricultural or unzoned without first confirming rezoning feasibility with the county planning department.", bullets:["Ask your agent to flag listings that already include prior survey work, elevation certificates, or existing utility connections — these reduce due diligence cost and timeline significantly.","Specify vacant land only — not lots with existing structures unless you plan to demolish.","Filter by your target county: Charleston, Berkeley, or Dorchester."] },
+        { num:"Step 02", title:"Pull the county GIS portal — confirm TMS number, zoning district, flood zone, and lot boundaries", desc:"Each county maintains a free, publicly accessible GIS portal. For every candidate lot, pull the following before making contact with the seller.", bullets:["TMS (Tax Map Sheet) number — the lot's unique identifier used in all county records and permit applications","Legal owner name and mailing address","Acreage and lot dimensions","Current zoning district","Flood zone classification — visible as a FEMA overlay on most county GIS portals","Any noted easements or right-of-way encroachments"], table:[["{{COUNTY_NAME}} GIS","{{COUNTY_GIS}}"]] },
+        { num:"Step 03", title:"Search county tax records for off-market vacant lots if applicable", desc:"Many buildable lots in the tri-county area are never listed on the MLS. Use the county assessor's website to filter by land-only parcels and identify owners with out-of-state mailing addresses, who are often more motivated sellers.", table:[["{{COUNTY_NAME}} Assessor","{{COUNTY_ASSESSOR}}"]] },
+        { num:"Step 04", title:"Review the delinquent tax sale calendar if pursuing tax sale opportunities — retain attorney before bidding", desc:"All three counties conduct annual tax sales for properties with delinquent taxes. Purchasing at a tax sale can yield below-market lots but carries significant title risk.", ifThen:[{type:"yellow",label:"IF pursuing a tax sale lot",items:["Retain a SC real estate attorney BEFORE bidding — do not bid without legal counsel.","The prior owner has a 12-month redemption period to reclaim the property by paying taxes plus interest. You do not have clear title until this expires and a tax deed is issued.","Title insurance is difficult to obtain until the redemption period has fully run.","{{COUNTY_TAX_SALE}}"]}] },
+        { num:"Step 05", title:"Contact wholesalers or execute direct mail outreach to vacant lot owners if applicable", desc:"Real estate wholesalers frequently have off-market lots under contract and will assign their purchase contracts to you for an assignment fee ($5,000–$25,000 typically). Always verify the wholesaler has an executed purchase contract before paying any fee. Direct mail to vacant land owners using assessor data is also effective — target out-of-state owners and expect a 1–5% response rate." }
+      ]},
+      { letter:"B", title:"Flood Zone & Elevation Analysis", steps:[
+        { num:"Step 06", title:"Confirm FEMA flood zone classification at msc.fema.gov — document Zone X, AE, or VE status and follow the applicable path", desc:"Go to msc.fema.gov and enter the property address to retrieve the applicable FIRM panel.", table:[["Zone X (Unshaded)","Minimal flood hazard. No mandatory flood insurance. No flood-related construction impact."],["Zone X (Shaded)","Moderate flood hazard. Flood insurance not required but recommended."],["Zone AE","High risk. BFE determined. Mandatory flood insurance if federally backed mortgage."],["Zone VE","Coastal high hazard. Pile/pier foundation only. Highest insurance costs."],["Zone A (no BFE)","High risk, BFE not determined. Treat as AE. Commission Elevation Certificate immediately."]], ifThen:[{type:"green",label:"IF the lot is in Zone X (Unshaded)",items:["No flood-related restrictions on foundation type.","No mandatory flood insurance.","Proceed to Step 7."]},{type:"blue",label:"IF the lot is in Zone X (Shaded)",items:["No mandatory flood insurance but strongly recommended — budget $500–$1,200/year.","Commission an Elevation Certificate if your lender requires it.","Proceed to Step 7."]},{type:"yellow",label:"IF the lot is in Zone AE",items:["Mandatory flood insurance if using a federally backed mortgage.","Finished floor must be at or above BFE plus county freeboard requirement (see Step 8).","Commission an Elevation Certificate — required for insurance rating and permit compliance.","Evaluate LOMA eligibility (see Step 9).","Proceed to Step 7."]},{type:"red",label:"IF the lot is in Zone VE",items:["Most restrictive flood zone. Evaluate carefully before committing to purchase.","Foundation MUST be pile or pier — no slab-on-grade, no fill allowed.","Budget $40,000–$120,000+ in foundation premium.","Flood insurance can exceed $10,000/year — obtain a quote before executing a purchase contract.","Commission an Elevation Certificate immediately.","Proceed to Step 7."]}] },
+        { num:"Step 07", title:"Obtain or commission an Elevation Certificate if in AE or VE zone — verify stamp is current if seller-provided", desc:"An Elevation Certificate (EC) is prepared by a licensed SC land surveyor or engineer. Required for flood insurance rating in AE and VE zones.", ifThen:[{type:"blue",label:"IF the seller provides an existing Elevation Certificate",items:["Verify it was prepared by a licensed SC surveyor.","Verify it is dated within 5 years.","If expired or inaccurate, commission a new one."]},{type:"yellow",label:"IF no Elevation Certificate exists",items:["Hire a licensed SC land surveyor to prepare one.","Cost: $400–$900. Timeline: 1–3 weeks.","Provide the completed EC to your insurance agent and to your engineer for foundation design."]}] },
+        { num:"Step 08", title:"Confirm county-specific freeboard requirement for the lot's jurisdiction", desc:"All three counties require finished floor elevations above the BFE minimum. Contact the applicable floodplain manager before finalizing foundation design.", callout:{title:"Tri-County Freeboard Requirements",items:["{{COUNTY_FREEBOARD}}","VE Zones (all jurisdictions): Bottom of lowest structural member must be AT or above BFE — critical for pile foundation design."]} },
+        { num:"Step 09", title:"Evaluate LOMA eligibility — if eligible, commission LOMA filing; if not, calculate foundation premium and flood insurance cost", desc:"A LOMA is a FEMA determination that a parcel is actually at or above BFE, eliminating mandatory flood insurance if approved.", ifThen:[{type:"green",label:"IF the lot's natural grade is at or above BFE",items:["Commission a LOMA application through your licensed surveyor or engineer.","Submit to FEMA via MT-EZ or MT-1 form at msc.fema.gov.","Timeline: 60–90 days. Cost: $500–$1,500 for surveyor prep. FEMA filing fee: $0.","Build LOMA timeline into your project schedule — do not assume approval."]},{type:"yellow",label:"IF the lot's natural grade is BELOW BFE",items:["LOMA is not available. The lot will require an elevated foundation.","Get a preliminary flood insurance quote from an NFIP-authorized insurer.","AE zone elevated foundation adds $15,000–$60,000+. VE zone pile foundation adds $40,000–$120,000+.","Include both flood insurance annual cost and foundation premium in your pro forma before executing a purchase contract."]}] }
+      ]},
+      { letter:"C", title:"Wetlands & Coastal Regulations", steps:[
+        { num:"Step 10", title:"Run a preliminary wetlands screening using NWI Mapper, Web Soil Survey, county GIS, and aerial imagery", desc:"Before spending money on a formal delineation, run a free preliminary screening.", bullets:["USFWS NWI Mapper — fws.gov/wetlands/data/mapper. Note: NWI misses many wetlands in this region.","USDA Web Soil Survey — websoilsurvey.nrcs.usda.gov — identifies hydric soils.","County GIS overlays — check for standing water, marsh grass (Spartina), or cypress/tupelo trees.","Google Earth historical imagery — toggle through multiple years for seasonal standing water."], ifThen:[{type:"green",label:"IF preliminary screening shows NO wetland indicators",items:["Formal delineation may not be required but is strongly recommended near drainage ditches, creeks, or low-lying areas.","Proceed to Step 11."]},{type:"yellow",label:"IF preliminary screening shows potential wetland indicators",items:["A formal wetlands delineation is required before proceeding.","Do not execute a purchase contract without making delineation a condition or completing it during due diligence.","Proceed to Step 11."]}] },
+        { num:"Step 11", title:"Commission a formal wetlands delineation and USACE JD — determine if wetlands can be avoided, require NWP, or require IP", desc:"A formal delineation is conducted by a qualified environmental consultant using the USACE 1987 Wetland Delineation Manual and the Atlantic and Gulf Coastal Plain Regional Supplement.", table:[["USACE Charleston District","69A Hagood Avenue, Charleston, SC 29403 | (843) 329-8000"],["Electronic Submission","sac.usace.army.mil/Missions/Regulatory"],["Preliminary JD","30–60 days. Sufficient for planning and permitting."],["Approved JD","60–120 days. Provides stronger regulatory certainty."],["Delineation Cost","$2,500–$8,000 depending on lot size and complexity."]], ifThen:[{type:"green",label:"IF the JD confirms NO jurisdictional wetlands",items:["No Section 404 permit required.","Document the JD and retain a copy for your permit application package.","Proceed to Step 12."]},{type:"blue",label:"IF wetlands are present but CAN be avoided",items:["Adjust your site plan to keep all construction out of wetland areas.","No Section 404 permit required if there is zero impact.","Note wetland boundaries on your site plan as a 'no-disturbance zone.'","Proceed to Step 12."]},{type:"yellow",label:"IF wetlands are present and CANNOT be avoided",items:["A Section 404 permit is required before any land disturbance.","Determine which permit type applies — see Step 13.","Calculate the total square footage of wetland impact."]}] },
+        { num:"Step 12", title:"Confirm OCRM Critical Line status — verify existing stamp is current OR order new delineation and OCRM stamping", desc:"OCRM Critical Line is the boundary between regularly flooded tidal wetlands and upland areas. A 35-foot undisturbed buffer is required landward of this line.", ifThen:[{type:"green",label:"IF the lot is NOT in or near a coastal zone",items:["OCRM Critical Line likely does not apply.","Confirm with SCDES OCRM at (843) 953-0200 if unsure.","Proceed to Step 13."]},{type:"blue",label:"IF the seller provides an OCRM-stamped delineation",items:["Verify the stamp date — OCRM stamps expire every 5 years.","If current: accept the delineation and plot the critical line with the mandatory 35-foot buffer.","If expired: a new delineation is required."]},{type:"yellow",label:"IF no OCRM delineation exists OR the existing stamp is expired",items:["Hire a qualified environmental consultant to perform a new OCRM Critical Line delineation.","Submit to SCDES OCRM for review and stamping.","OCRM Contact: 1362 McMillan Ave, Suite 400, North Charleston | OCRMPermitting@dhec.sc.gov | (843) 953-0200","Timeline: 4–8 weeks. Cost: $1,500–$4,000.","Trees within the OCRM Critical Line Buffer CANNOT be removed under any circumstances."]}] },
+        { num:"Step 13", title:"Determine Section 404 permit pathway — submit NWP 29 PCN if impacts are below threshold; determine mitigation cost if required", desc:"If your project will impact jurisdictional wetlands, a Section 404 permit from the USACE is required before any land disturbance.", ifThen:[{type:"blue",label:"IF total wetland impact is BELOW the NWP threshold (typically 0.1 acre)",items:["Apply for Nationwide Permit 29 (NWP 29) for single-family residential developments.","Submit a Pre-Construction Notification (PCN) to the USACE at sac.usace.army.mil.","Timeline: 45–60 days for USACE review and authorization."]},{type:"red",label:"IF total wetland impact EXCEEDS NWP thresholds",items:["An Individual Permit (IP) is required. Timeline: 6–18 months.","Seriously evaluate whether the lot is worth purchasing — most residential projects cannot tolerate an 18-month permitting delay.","If proceeding: hire an environmental attorney and wetlands permitting consultant immediately."]},{type:"yellow",label:"IF wetland mitigation is required",items:["Purchase wetland mitigation credits from an approved SC mitigation bank.","Current credit prices in SC: $30,000–$65,000 per acre of impact.","Locate an approved bank at the USACE RIBITS system: rsgis.erdc.dren.mil/ribits."]}] }
+      ]},
+      { letter:"D", title:"Soil Investigation", steps:[
+        { num:"Step 14", title:"Commission a geotechnical investigation with a minimum of 2–4 soil borings", desc:"A geotechnical investigation is conducted by a licensed geotechnical engineer. Commission a minimum of 2–4 borings drilled to 20–30 feet or until suitable bearing material is encountered. Cost: $1,500–$4,500. Timeline: 1–2 weeks.", bullets:["Soil classification and description at each boring depth","Standard Penetration Test (SPT) N-values indicating soil density and bearing capacity","Depth to groundwater table","Identification of fill material, loose sands, soft clays, or organic material","Recommended foundation type and bearing capacity","Pile type and depth recommendations if deep foundations are warranted"] },
+        { num:"Step 15", title:"Review geotech report with structural engineer — determine foundation type and document cost implications", desc:"Review the geotechnical report with your structural engineer immediately upon receipt.", ifThen:[{type:"green",label:"IF soils show competent bearing capacity at shallow depth",items:["SPT N-values 15+ in upper 5 feet, no organic material, low groundwater.","Shallow spread footings or conventional slab-on-grade are likely viable.","No significant foundation premium beyond standard construction costs."]},{type:"yellow",label:"IF soils show loose sands or low N-values (SPT N < 10 in upper 10 feet)",items:["Shallow foundations are not viable. Deep foundations required.","Options: driven timber piles, driven concrete piles, or auger-cast (ACIP) piles.","Get minimum 3 quotes from licensed pile contractors.","Budget: $20,000–$80,000+ depending on pile count and depth."]},{type:"yellow",label:"IF soils show organic material or fill at shallow depth",items:["Organic layers cannot support structural loads.","Option 1 — Remove and replace: excavate organics and replace with compacted engineered fill. Cost: $8,000–$25,000+.","Option 2 — Deep foundations: bypass organic layer with piles. Cost: $20,000–$80,000+.","Have geotech and structural engineers jointly determine the best approach."]},{type:"yellow",label:"IF soils show high groundwater table (within 4 feet of surface)",items:["Standard slab-on-grade is likely not viable.","Crawlspace construction requires vented or encapsulated design with sump pump.","Temporary dewatering required during foundation excavation — budget $3,000–$15,000.","Very common throughout the tri-county area, particularly in Berkeley County."]}] },
+        { num:"Step 16", title:"Confirm public sewer availability — if unavailable, complete SCDES septic path; make SCDES approval a contract condition", desc:"Confirm public sewer availability with the applicable utility provider first.", ifThen:[{type:"green",label:"IF public sewer IS available",items:["No septic evaluation required.","Confirm connection point location and tap fee with the utility provider.","Proceed to Step 17."]},{type:"yellow",label:"IF public sewer is NOT available — Full Septic Path",items:["STEP 1: Hire a licensed Professional Soil Classifier to conduct a soil and site evaluation per SCDES Regulation 61-56.","STEP 2: Submit application for a Permit to Construct at scdes.sc.gov. Fee: $150.","STEP 3: SCDES issues a Permit to Construct specifying system type, size, and location.","STEP 4: Hire a licensed septic contractor to install the approved system after building permit is obtained.","STEP 5: SCDES must inspect the installed system before it can be covered.","IMPORTANT: You cannot obtain a county building permit without a SCDES septic permit."]},{type:"green",label:"IF SCDES site evaluation PASSES — conventional system",items:["Conventional drainfield system approved. Installed cost: $6,000–$15,000.","SCDES requires a minimum 50% reserve drainfield area — never build or pave over it."]},{type:"yellow",label:"IF SCDES site evaluation FAILS for a conventional system",items:["Do not walk away — alternative systems may be approved.","Options: mound systems, drip irrigation, aerobic treatment units, low-pressure pipe.","Hire a Registered Professional Engineer licensed in SC to design the alternative system.","Alternative system cost: $15,000–$40,000+ with ongoing maintenance contracts."]},{type:"red",label:"IF SCDES determines the site CANNOT support any septic system",items:["The lot is unbuildable for residential use. Do not purchase.","Terminate the contract during due diligence and recover your earnest money.","Document the SCDES determination in writing."]}] }
+      ]},
+      { letter:"E", title:"Tree Survey & Ordinance Compliance", steps:[
+        { num:"Step 17", title:"Walk the lot and identify all Grand Trees (any tree 24\" DBH or greater) — note species, location, and DBH", desc:"DBH (Diameter at Breast Height) is measured at 4.5 feet above natural grade. Grand Trees require a permit for removal in all three counties.", callout:{title:"Grand Tree Definition by Jurisdiction",items:["Charleston County: Any tree 24\" DBH or greater, EXCEPT pines and sweetgum.","City of Charleston: Any tree 24\" DBH or greater. Trees in the OCRM Critical Line Buffer cannot be removed.","Town of Summerville: Trees 6\" DBH or greater require a permit. Trees 16\"+ require Tree Advisory Protection Committee approval.","Berkeley and Dorchester Counties: Grand Tree ordinances apply — confirm with applicable county planning department."]} },
+        { num:"Step 18", title:"Determine action path for each Grand Tree — TPZ if avoiding, BZA removal permit if in building footprint", desc:"Every Grand Tree requires one of two actions: protection with a Tree Protection Zone (TPZ), or a removal permit from the BZA.", ifThen:[{type:"green",label:"IF no Grand Trees are present",items:["No tree removal permit required. No TPZs to establish.","Proceed to Step 19."]},{type:"blue",label:"IF Grand Trees are OUTSIDE the proposed building footprint and disturbance area",items:["Establish a Tree Protection Zone (TPZ) for each Grand Tree.","TPZ calculation: 12-foot minimum clearance for a 24\" DBH tree, plus 1 additional foot per 3 inches of DBH over 24\".","Example: 36\" DBH tree requires 16 feet of clearance from tree base to any disturbance.","Install physical barricades (minimum 4 feet tall) around every TPZ before any site work begins.","Show all Grand Trees and TPZs on your site plan submitted with the zoning/building permit."]},{type:"yellow",label:"IF a Grand Tree falls WITHIN the proposed building footprint or disturbance area",items:["A Grand Tree removal permit is required from the applicable BZA.","Charleston County BZA fee: $250 for first tree, +$50 per additional tree. Submit to bza@charlestoncounty.org.","City of Charleston: contact Zoning Division at (843) 724-3765.","Timeline: BZA meets monthly — budget 6–10 weeks for review."]},{type:"green",label:"IF the Grand Tree removal permit IS approved",items:["Replacement tree schedule required: combined caliper of replacement trees must equal or exceed 3x the caliper of the removed tree.","Budget $2,000–$10,000+ for replacement trees or Tree Fund payment.","Tree removal must be performed by a licensed arborist AFTER permit is issued."]},{type:"red",label:"IF the Grand Tree removal permit is DENIED",items:["Option 1 — Redesign: Modify the building footprint to avoid the tree.","Option 2 — Appeal: File with the BZA within 5 business days of the denial.","Option 3 — ISA Arborist Assessment: If the tree is hazardous or diseased, an ISA-certified arborist letter may support approval on a different review track.","Option 4 — Walk away: If the tree cannot be removed and the design cannot avoid it, the lot may not be viable.","NEVER remove a Grand Tree without a permit — fines up to $500/day plus mandatory 3x caliper replacement."]}] },
+        { num:"Step 19", title:"Commission a certified tree survey showing all Grand Trees within 40 feet of disturbance — integrate into boundary survey", desc:"Commission a certified tree survey from a licensed SC land surveyor as part of your boundary survey. Must show all Grand Trees within 40 feet of proposed construction disturbance — species, DBH, canopy spread, and GPS-accurate trunk location. Required with your zoning/building permit application in Phase 3." }
+      ]},
+      { letter:"F", title:"Utility Availability", steps:[
+        { num:"Step 20", title:"Confirm public water availability — if available, document tap fee; if not, initiate SCDES well NOI and hire licensed SC well driller", desc:"Contact the applicable water utility and request written confirmation of water service availability.", callout:{title:"Tri-County Water Providers",items:["{{COUNTY_WATER}}"]}, ifThen:[{type:"green",label:"IF public water IS available",items:["Request written confirmation and the current tap fee.","Water tap fees: $3,000–$15,000+ depending on provider and meter size.","Confirm whether a main extension is required."]},{type:"yellow",label:"IF public water is NOT available — Full Well Path",items:["STEP 1: Submit SCDES NOI Form D-3647 to SCDES Bureau of Water. Fee: $70. Submit at scdes.sc.gov.","STEP 2: SCDES has 48 hours to review and authorize the NOI.","STEP 3: Hire a licensed SC well driller (verify license at llronline.com). Driller must notify SCDES 48 hours before drilling.","STEP 4: Driller installs casing, grouts per R.61-71 standards, and disinfects the well.","STEP 5: Driller submits SCDES Form D-1903 (Water Well Record) to SCDES.","STEP 6: Test water quality — SCDES provides free bacteriological testing for new residential wells.","STEP 7: Conduct a yield test — confirm minimum 1 GPM sustained; 3–5 GPM recommended.","Well drilling cost: $5,000–$20,000 depending on depth to aquifer."]},{type:"yellow",label:"IF the nearest public water main requires extension",items:["Request a main extension cost estimate from the utility provider.","Main extension cost: $50,000–$200,000+ depending on distance and terrain.","Timeline: 3–9 months for engineering, permitting, and construction."]}] },
+        { num:"Step 21", title:"Confirm public sewer availability — if available, document tap fee; if not, complete full SCDES septic path from Step 16", desc:"Confirm sewer availability with the applicable utility provider.", ifThen:[{type:"green",label:"IF public sewer IS available",items:["Request written confirmation and the current sewer tap fee.","Sewer tap fees: $3,000–$20,000+.","Include all sewer connection costs in your project budget."]},{type:"yellow",label:"IF public sewer is NOT available",items:["A septic system is required. Return to Step 16 and complete the full septic path.","Do not proceed to purchase without SCDES site evaluation confirmation."]},{type:"yellow",label:"IF the nearest sewer main requires extension",items:["Contact the utility provider for an extension cost estimate.","Sewer main extensions typically cost more than water main extensions due to gravity slope requirements.","If extension cost is prohibitive, evaluate septic as an alternative."]}] },
+        { num:"Step 22", title:"Confirm electric service availability — if line extension required, get cost estimate and include in project budget", desc:"Contact the applicable electric utility to confirm service availability.", table:[["Dominion Energy SC","Serves most of Charleston County and portions of Dorchester. dominionenergy.com/sc | 1-800-251-7234"],["Berkeley Electric Cooperative","Serves Berkeley County and portions of Charleston and Dorchester. berkeleyelectric.coop | (843) 761-8200"],["Santee Electric Cooperative","Serves portions of Berkeley and Dorchester in rural areas. santeeelectric.com | (843) 354-7523"]], ifThen:[{type:"green",label:"IF electric service is available at or near the property line",items:["Request a new service application. Standard residential service is 200-amp single phase.","Confirm whether overhead or underground service is required."]},{type:"yellow",label:"IF electric service requires a line extension",items:["Request a line extension cost estimate — most utilities provide a free allowance of 200–300 feet.","Budget the per-foot extension cost beyond the allowance.","Timeline: 4–12 weeks for utility engineering and construction."]}] },
+        { num:"Step 23", title:"Confirm natural gas availability — if unavailable, select propane contractor and design for LP gas system", desc:"Contact Dominion Energy SC at 1-800-251-7234 to confirm natural gas availability.", ifThen:[{type:"green",label:"IF natural gas IS available",items:["Gas service is typically free to the meter for new residential construction within a reasonable distance.","Proceed with gas appliance design as planned."]},{type:"yellow",label:"IF natural gas is NOT available",items:["Use propane (LP gas) as the alternative for any gas appliances, furnace, or water heater.","Hire a licensed propane contractor to size and install a propane tank — typical residential: 250–500 gallon.","Above-ground tank setback: minimum 10 feet from any structure and 10 feet from any property line.","Underground tanks preferred for aesthetics and HOA compliance.","Budget: tank installation $1,500–$4,000."]}] }
+      ]},
+      { letter:"G", title:"Zoning Verification", steps:[
+        { num:"Step 24", title:"Confirm zoning district — verify single-family residential permitted by right; if not, determine rezoning or special exception path", desc:"Using the applicable county GIS portal, identify the zoning district and confirm that single-family residential construction is a permitted use by right.", ifThen:[{type:"green",label:"IF single-family residential is permitted by right",items:["No rezoning required.","Proceed to Step 25."]},{type:"blue",label:"IF single-family residential is a conditional use",items:["A special exception from the BZA is required.","Contact county planning to confirm process, timeline, and approval criteria.","Timeline: 6–10 weeks. Make special exception a condition of your purchase contract."]},{type:"red",label:"IF the lot requires rezoning",items:["Rezoning is a lengthy, uncertain process. Evaluate carefully before committing to purchase.","STEP 1: Request a pre-application meeting with the county or city planning department.","STEP 2: Hire a land use attorney and planning consultant.","STEP 3: Submit to Planning Commission with site survey, land use plan, and narrative justification.","STEP 4: Planning Commission holds a public hearing and makes a recommendation.","STEP 5: County/City Council votes on the rezoning request.","Timeline: 3–5 months minimum. Outcome is not guaranteed.","Make rezoning approval a condition of your purchase contract."]}] },
+        { num:"Step 25", title:"Document all dimensional standards and sketch the buildable envelope — if insufficient, apply for BZA variance before closing", desc:"Pull all dimensional standards: front setback, rear setback, side setbacks, maximum lot coverage, maximum building height, and minimum lot size. Sketch a rough building envelope by removing all setback areas, wetland buffers, OCRM buffers, and Grand Tree protection zones.", ifThen:[{type:"green",label:"IF the buildable envelope is sufficient",items:["Proceed to Step 26."]},{type:"yellow",label:"IF the buildable envelope is insufficient — setback variance needed",items:["A BZA variance is required. You must demonstrate a hardship specific to the property.","{{COUNTY_BZA_VARIANCE}}","Timeline: 6–10 weeks from application to decision."]},{type:"green",label:"IF the BZA variance IS approved",items:["Obtain the written BZA approval and attach to your permit application in Phase 3.","Permits cannot be issued until the 5 business day appeal period has expired."]},{type:"red",label:"IF the BZA variance is DENIED",items:["Option 1 — Redesign: Modify building footprint to fit within approved dimensional standards.","Option 2 — Appeal to circuit court: Requires a land use attorney.","Option 3 — Walk away."]}] },
+        { num:"Step 26", title:"Identify all applicable overlay districts and document any additional requirements they impose", desc:"Check for all overlay districts that apply additional requirements on top of base zoning.", bullets:["Floodplain Overlay — elevation and construction requirements (addressed in Section B)","Scenic Corridor Overlay — additional tree and buffer requirements along designated scenic roads","Historic District Overlay — design review in designated historic areas. Common in City of Charleston and parts of Summerville.","Airport Overlay — height restrictions near Charleston International Airport (CHS).","Parkers Ferry Community Overlay (Charleston County) — additional requirements in western Charleston County.","Coastal Zone — all properties within SC's defined Coastal Zone are subject to OCRM jurisdiction."] },
+        { num:"Step 27", title:"Confirm nonconforming lot status — if nonconforming, get written buildability determination from county zoning department", desc:"A nonconforming lot does not meet current zoning minimums but was legally established under prior regulations.", ifThen:[{type:"green",label:"IF the lot meets all current dimensional standards",items:["No nonconforming issues. Proceed to Section H."]},{type:"yellow",label:"IF the lot is nonconforming",items:["Confirm with the county zoning department that construction is still permitted.","Document all restrictions: limits on expansion, reconstruction after destruction, accessory structure placement.","{{COUNTY_NONCONFORMING}}","If restrictions are acceptable, proceed to Section H.","If restrictions make the project unviable, walk away."]}] }
+      ]},
+      { letter:"H", title:"Title Search & Survey", steps:[
+        { num:"Step 28", title:"Retain a licensed South Carolina real estate closing attorney", desc:"South Carolina is an attorney-closing state. By law (State v. Buyers Service Co.), a licensed SC attorney must supervise and conduct all aspects of the real estate closing. Paralegals may not conduct closings. This is not optional. Engage your attorney before or immediately after executing a Letter of Intent. The buyer has the right to choose the closing attorney.", callout:{title:"What Your Closing Attorney Must Do by Law",items:["Supervise the title search and title examination","Review all closing documents","Supervise the closing event","Supervise the recording of all documents","Supervise the disbursement of all funds"]} },
+        { num:"Step 29", title:"Order a 40-year title search and review results — resolve any liens, encumbrances, or chain of title defects before closing", desc:"Your closing attorney orders a title search of the county Register of Deeds records, examining a 40-year chain of ownership.", ifThen:[{type:"green",label:"IF the title search shows a clean title",items:["No liens, no encumbrances, no gaps in chain of title.","Proceed to Step 30."]},{type:"yellow",label:"IF the search uncovers an outstanding mortgage or deed of trust",items:["Require the seller to satisfy the mortgage in full at or before closing.","Your attorney will obtain a payoff statement and coordinate satisfaction from closing proceeds.","Do not close until your attorney confirms the mortgage will be fully satisfied."]},{type:"yellow",label:"IF the search uncovers a judgment lien or tax lien",items:["Your attorney will contact the lienholder and negotiate satisfaction from closing proceeds.","Tax liens must be paid at closing.","Do not close until all liens are confirmed as paid."]},{type:"red",label:"IF the search uncovers a gap or defect in the chain of title",items:["Serious title defect. Do not close until resolved.","Remedies: quiet title action (60–120+ days, $3,000–$10,000+ in legal fees), correction deed, or affidavit of heirship.","Extend your due diligence period to allow time for curative work."]},{type:"blue",label:"IF the search uncovers a recorded easement",items:["Review the easement document with your attorney — type, location, and who holds the benefit.","Plot the easement on your site plan. Confirm no proposed construction conflicts with the easement area.","Utility easements typically prohibit structures within the corridor."]},{type:"blue",label:"IF the search uncovers deed restrictions or HOA covenants",items:["Obtain and read the full CC&Rs.","Confirm minimum square footage, permitted styles, exterior material restrictions, and HOA architectural review requirements.","Add HOA architectural review to your Phase 2 and Phase 3 schedule if required."]}] },
+        { num:"Step 30", title:"Commission a boundary survey — if encroachment or boundary dispute found, resolve before closing", desc:"Order the boundary survey concurrent with the title search — not after — to save time. Cost: $1,200–$3,500. Timeline: 2–4 weeks. Must include all boundary lines, easements, wetlands delineation, OCRM Critical Line, Grand Trees within 40 feet, topographic elevations, and setback lines.", ifThen:[{type:"green",label:"IF the survey shows clean boundaries with no encroachments",items:["Proceed to Step 31."]},{type:"red",label:"IF the survey reveals a boundary dispute or encroachment",items:["Do not close until the encroachment is resolved.","Your attorney will send a demand letter to the encroaching party.","Title insurance generally will not cover known boundary disputes — resolution before closing is essential."]}] },
+        { num:"Step 31", title:"Confirm both owner's and lender's title insurance policies are in place", desc:"Your closing attorney will facilitate both an owner's title insurance policy and a lender's policy. Both are one-time premiums calculated at closing based on the purchase price. Owner's title insurance is strongly recommended for all lot purchases." }
+      ]},
+      { letter:"I", title:"Due Diligence Period & Contract", steps:[
+        { num:"Step 32", title:"Execute a purchase contract with a 60–90 day due diligence period — do not accept a shorter period on lots with environmental complexity", desc:"The SC Association of Realtors strict due diligence framework (effective June 13, 2022) governs residential purchase contracts. During the due diligence period you have the unilateral right to terminate for any reason by delivering written notice before the deadline.", ifThen:[{type:"yellow",label:"IF the seller pressures you to accept a shorter due diligence period",items:["Do not agree to a period shorter than what you need to complete all evaluations in this document.","For lots with potential wetlands, OCRM issues, or questionable soils: 60 days minimum, 90 days is safer.","A seller who will not allow reasonable due diligence is a red flag."]}] },
+        { num:"Step 33", title:"Request all due diligence documents from the seller and review each one", desc:"At contract execution, request all of the following from the seller.", bullets:["Most recent boundary survey","Wetlands delineation report and USACE JD (if previously obtained)","OCRM Critical Line delineation with current stamp (must be within 5 years)","Elevation Certificate (if in AE or VE flood zone)","Geotechnical/soil investigation report (if previously obtained)","Septic system permit or SCDES site evaluation (if applicable)","Paid utility tap fee receipts or confirmation of tap fee status","HOA documents and CC&Rs","Any recorded easements not appearing in the title search","Information about neighboring properties — known planned construction or rezoning","Any building permits previously pulled on the lot"], ifThen:[{type:"yellow",label:"IF the seller refuses to provide due diligence documents",items:["Obtain all documents independently during your due diligence period.","Treat non-disclosure as a risk factor — it may indicate known problems.","Do not waive any due diligence step because the seller claims documents are unnecessary."]}] },
+        { num:"Step 34", title:"Negotiate critical approvals as contract conditions where risk warrants — terminate and recover earnest money if any condition cannot be satisfied", desc:"For lots with specific risk factors, make the following items conditions of closing rather than simply due diligence items.", bullets:["SCDES septic system site approval — for any lot without confirmed public sewer access","USACE Jurisdictional Determination confirming sufficient buildable upland area","Rezoning approval — if the lot requires a zoning change before construction can begin","BZA variance approval — if the building program requires a setback variance","OCRM Critical Line re-delineation and approval — if existing stamp is expired"], ifThen:[{type:"red",label:"IF a critical condition CANNOT be satisfied",items:["Deliver written notice of termination to the seller before the due diligence deadline.","Your earnest money deposit is returned to you in full.","You forfeit only the due diligence fee, which is non-refundable.","Do not close on a lot where a critical condition has failed."]}] }
+      ]},
+      { letter:"J", title:"Closing", steps:[
+        { num:"Step 35", title:"Complete the pre-closing checklist with your attorney at least 5 business days before closing", desc:"At least 5 business days before closing, confirm all of the following with your closing attorney.", bullets:["All title issues have been resolved or insured over","The survey has been reviewed — no unresolved encroachments","All liens and mortgages will be satisfied at closing","Closing Disclosure reviewed — all fees, prorations, and credits are accurate","Wire transfer instructions received directly from your attorney's office — NEVER from a third-party email","Title insurance commitments reviewed — all conditions of coverage met"], callout:{title:"Wire Fraud Warning",items:["Wire fraud is extremely common in real estate closings. Before sending any wire transfer, call your closing attorney's office by phone and verbally confirm the account number and routing number.","Never trust wire instructions received by email alone — even if the email appears to come from your attorney.","If you think you have been a victim: call your bank immediately, then file at ic3.gov, then call your local FBI office."]} },
+        { num:"Step 36", title:"Attend closing — verify wire instructions by phone, execute the deed, and sign all documents", desc:"SC law requires funds be delivered as a wire transfer or certified bank check only. Closing typically takes 1–2 hours.", bullets:["General Warranty Deed — transfers title from seller to buyer","Settlement Statement (ALTA/HUD-1) — itemizes all debits and credits","Title insurance policies — owner's and lender's (if financing)","Loan documents if financing the purchase"] },
+        { num:"Step 37", title:"Confirm the deed has been recorded at the county Register of Deeds and obtain your recorded copy — retain permanently", desc:"Your attorney will record the executed deed at the county Register of Deeds immediately after closing. Obtain and retain your recorded copy permanently.", table:[["{{COUNTY_NAME}} Register of Deeds","{{COUNTY_ROD}}"]] }
+      ]}
+    ]
+  }
+};
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let projects = JSON.parse(localStorage.getItem('titan_projects') || '[]');
+let currentProjectId = null;
+let editingProjectId = null;
+
+function saveProjects() { localStorage.setItem('titan_projects', JSON.stringify(projects)); }
+
+function getProject(id) { return projects.find(p => p.id === id); }
+
+function getProjectData(id) {
+  const key = `titan_data_${id}`;
+  return JSON.parse(localStorage.getItem(key) || '{"checked":{},"notes":{}}');
+}
+
+function saveProjectData(id, data) {
+  localStorage.setItem(`titan_data_${id}`, JSON.stringify(data));
+}
+
+function getTotalSteps(phaseKey) {
+  let total = 0;
+  phases[phaseKey].sections.forEach(s => { total += s.steps.length; });
+  return total;
+}
+
+function getCheckedCount(phaseKey, data) {
+  let count = 0;
+  phases[phaseKey].sections.forEach((s, si) => {
+    s.steps.forEach((_, ti) => {
+      if (data.checked[`${phaseKey}-${si}-${ti}`]) count++;
+    });
+  });
+  return count;
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+function showDashboard() {
+  document.getElementById('dashboard-view').classList.add('active');
+  document.getElementById('project-view').classList.remove('active');
+  document.getElementById('topbar-project-name').textContent = 'Select a Project';
+  document.getElementById('topbar-project-meta').textContent = '';
+  document.getElementById('global-progress-text').textContent = '';
+  document.getElementById('global-pct').style.display = 'none';
+  currentProjectId = null;
+  renderDashboard();
+}
+
+function renderDashboard() {
+  const grid = document.getElementById('projects-grid');
+  if (projects.length === 0) {
+    grid.innerHTML = `<div class="empty-state"><h3>No projects yet</h3><p>Create your first project to get started.</p></div>`;
+    return;
+  }
+  grid.innerHTML = projects.map(p => {
+    const data = getProjectData(p.id);
+    const total = getTotalSteps('phase1');
+    const done = getCheckedCount('phase1', data);
+    const pct = Math.round((done / total) * 100);
+    const badgeClass = p.county === 'charleston' ? 'charleston' : p.county === 'berkeley' ? 'berkeley' : 'dorchester';
+    const countyLabel = p.county === 'charleston' ? 'Charleston County' : p.county === 'berkeley' ? 'Berkeley County' : 'Dorchester County';
+    const statusColor = p.status === 'active' ? 'var(--green)' : p.status === 'on-hold' ? 'var(--yellow)' : 'var(--text3)';
+    return `
+      <div class="project-card${currentProjectId === p.id ? ' active-project' : ''}" id="pc-${p.id}">
+        <div class="pc-top">
+          <div>
+            <div class="pc-name">${p.name}</div>
+            <div class="pc-address">${p.address || 'No address set'}</div>
+          </div>
+          <div class="pc-badge ${badgeClass}">${countyLabel}</div>
+        </div>
+        <div class="pc-meta">
+          <div class="pc-meta-item">Client: <span>${p.client || '—'}</span></div>
+          <div class="pc-meta-item">Started: <span>${p.date || '—'}</span></div>
+          <div class="pc-meta-item">Status: <span style="color:${statusColor}">${p.status || 'active'}</span></div>
+        </div>
+        <div class="pc-progress-bar-bg"><div class="pc-progress-bar-fill" style="width:${pct}%"></div></div>
+        <div class="pc-progress-label"><span>Phase 1 Progress</span><span>${done}/${total} steps (${pct}%)</span></div>
+        <div class="pc-actions">
+          <button class="pc-btn open" onclick="openProject('${p.id}')">Open Project</button>
+          <button class="pc-btn" onclick="openEditModal('${p.id}')">Edit</button>
+          <button class="pc-btn danger" onclick="deleteProject('${p.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ── PROJECT MODAL ────────────────────────────────────────────────────────────
+function openNewProjectModal() {
+  editingProjectId = null;
+  document.getElementById('modal-title').textContent = 'New Project';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-address').value = '';
+  document.getElementById('f-county').value = '';
+  document.getElementById('f-status').value = 'active';
+  document.getElementById('f-client').value = '';
+  document.getElementById('f-date').value = '';
+  document.getElementById('project-modal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const p = getProject(id);
+  if (!p) return;
+  editingProjectId = id;
+  document.getElementById('modal-title').textContent = 'Edit Project';
+  document.getElementById('f-name').value = p.name || '';
+  document.getElementById('f-address').value = p.address || '';
+  document.getElementById('f-county').value = p.county || '';
+  document.getElementById('f-status').value = p.status || 'active';
+  document.getElementById('f-client').value = p.client || '';
+  document.getElementById('f-date').value = p.date || '';
+  document.getElementById('project-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('project-modal').classList.remove('open'); }
+
+function saveProject() {
+  const name = document.getElementById('f-name').value.trim();
+  const county = document.getElementById('f-county').value;
+  if (!name || !county) { alert('Project name and county are required.'); return; }
+  if (editingProjectId) {
+    const p = getProject(editingProjectId);
+    if (p) {
+      p.name = name;
+      p.address = document.getElementById('f-address').value.trim();
+      p.county = county;
+      p.status = document.getElementById('f-status').value;
+      p.client = document.getElementById('f-client').value.trim();
+      p.date = document.getElementById('f-date').value;
+    }
+  } else {
+    projects.push({
+      id: 'proj_' + Date.now(),
+      name,
+      address: document.getElementById('f-address').value.trim(),
+      county,
+      status: document.getElementById('f-status').value,
+      client: document.getElementById('f-client').value.trim(),
+      date: document.getElementById('f-date').value,
+      created: new Date().toISOString()
+    });
+  }
+  saveProjects();
+  closeModal();
+  renderDashboard();
+}
+
+function deleteProject(id) {
+  if (!confirm('Delete this project? This cannot be undone.')) return;
+  projects = projects.filter(p => p.id !== id);
+  localStorage.removeItem(`titan_data_${id}`);
+  saveProjects();
+  renderDashboard();
+}
+
+// ── OPEN PROJECT ─────────────────────────────────────────────────────────────
+function openProject(id) {
+  currentProjectId = id;
+  const p = getProject(id);
+  if (!p) return;
+  document.getElementById('dashboard-view').classList.remove('active');
+  document.getElementById('project-view').classList.add('active');
+  const countyLabel = p.county === 'charleston' ? 'Charleston County' : p.county === 'berkeley' ? 'Berkeley County' : 'Dorchester County';
+  document.getElementById('topbar-project-name').textContent = p.name;
+  document.getElementById('topbar-project-meta').textContent = `${countyLabel}${p.client ? ' · ' + p.client : ''}`;
+  document.getElementById('global-pct').style.display = 'block';
+  showPhase('phase1');
+}
+
+// ── RENDER PHASE ─────────────────────────────────────────────────────────────
+function showPhase(phaseKey) {
+  if (!currentProjectId) return;
+  const phase = phases[phaseKey];
+  const data = getProjectData(currentProjectId);
+  const total = getTotalSteps(phaseKey);
+  const done = getCheckedCount(phaseKey, data);
+  const pct = Math.round((done / total) * 100);
+
+  let html = `
+    <div class="phase-header">
+      <div class="phase-eyebrow">${phase.eyebrow}</div>
+      <div class="phase-title">${phase.title}</div>
+      <p class="phase-desc">${phase.desc}</p>
+    </div>
+    <div class="progress-block">
+      <span class="progress-label" id="progress-label">${done} of ${total} steps complete</span>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:${pct}%"></div></div>
+      <span class="progress-pct" id="progress-pct">${pct}%</span>
+    </div>`;
+
+  phase.sections.forEach((section, si) => {
+    const sectionKey = `${phaseKey}-section-${si}`;
+    const allDone = section.steps.every((_, ti) => !!data.checked[`${phaseKey}-${si}-${ti}`]);
+    const isCollapsed = allDone || !!(data.collapsed && data.collapsed[sectionKey]);
+    const stepsDone = section.steps.filter((_, ti) => !!data.checked[`${phaseKey}-${si}-${ti}`]).length;
+    html += `<div class="section-group${allDone ? ' section-complete' : ''}${isCollapsed ? ' collapsed' : ''}" id="section-${si}">
+      <div class="section-header" onclick="toggleSection('${phaseKey}','${si}')">
+        <div class="section-letter">${section.letter}</div>
+        <div class="section-title">${section.title}</div>
+        <div class="section-meta">
+          <span class="section-count">${stepsDone}/${section.steps.length} steps</span>
+          <span class="section-complete-badge">✓ Complete</span>
+          <svg class="section-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+      <div class="section-body">`;
+    section.steps.forEach((step, ti) => {
+      html += renderStep(step, phaseKey, si, ti, data);
+    });
+    html += `</div></div>`;
+  });
+
+  document.getElementById('main-content').innerHTML = html;
+  updateTopbarProgress(phaseKey, data);
+  setTimeout(injectCountyContent, 0);
+}
+
+function injectCountyContent() {
+  const c = getCounty();
+  const p = projects.find(x => x.id === currentProjectId);
+  const cClass = p ? p.county : 'charleston';
+  // Insert county banner after progress block
+  const progBlock = document.getElementById('prog-block');
+  if (progBlock && !document.getElementById('county-banner')) {
+    const banner = document.createElement('div');
+    banner.id = 'county-banner';
+    banner.className = 'county-banner';
+    banner.innerHTML = '<span class="cb-badge ' + cClass + '">' + c.name + '</span><span>Contacts, fees, and requirements shown are specific to <strong>' + c.name + '</strong>. Update in project settings if this is incorrect.</span>';
+    progBlock.after(banner);
+  }
+}
+
+function renderStep(step, phaseKey, si, ti, data) {
+  // Deep clone and resolve county placeholders
+  step = JSON.parse(JSON.stringify(step));
+  function resolveDeep(obj) {
+    if (typeof obj === 'string') return resolveText(obj);
+    if (Array.isArray(obj)) return obj.map(resolveDeep);
+    if (obj && typeof obj === 'object') {
+      Object.keys(obj).forEach(k => { obj[k] = resolveDeep(obj[k]); });
+    }
+    return obj;
+  }
+  step = resolveDeep(step);
+  const key = `${phaseKey}-${si}-${ti}`;
+  const isChecked = !!data.checked[key];
+  const notes = data.notes[key] || [];
+  const hasNote = notes.length > 0;
+  const stepId = `step-${si}-${ti}`;
+
+  let html = `<div class="step-card${isChecked ? ' completed' : ''}" id="${stepId}">
+    <div class="step-header" onclick="toggleStep('${stepId}', event)">
+      <div class="step-checkbox${isChecked ? ' checked' : ''}" onclick="toggleCheck('${key}','${stepId}',event)">
+        <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4L3.5 6.5L9 1" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <span class="step-num">${step.num}</span>
+      <span class="step-title">${step.title}</span>
+      <span class="step-note-indicator${hasNote ? ' visible' : ''}" id="note-ind-${si}-${ti}">✎</span>
+      <svg class="step-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="step-body">`;
+
+  if (step.desc) html += `<p class="step-desc">${step.desc}</p>`;
+  if (step.bullets) { html += `<ul class="step-bullets">`; step.bullets.forEach(b => { html += `<li>${b}</li>`; }); html += `</ul>`; }
+  if (step.table) { html += `<table class="info-table">`; step.table.forEach(([k,v]) => { html += `<tr><td>${k}</td><td>${v}</td></tr>`; }); html += `</table>`; }
+  if (step.callout) { html += `<div class="callout"><div class="callout-title">${step.callout.title}</div><ul>`; step.callout.items.forEach(i => { html += `<li>${i}</li>`; }); html += `</ul></div>`; }
+  if (step.ifThen) {
+    step.ifThen.forEach((it, idx) => {
+      const ifId = `if-${stepId}-${idx}`;
+      html += `<div class="if-group" id="${ifId}">
+        <div class="if-toggle ${it.type}" onclick="toggleIf('${ifId}')">
+          <span class="if-badge">IF</span>
+          <span class="if-label">${it.label}</span>
+          <svg class="if-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+        <div class="if-body ${it.type}"><ul class="if-steps">`;
+      it.items.forEach(item => { html += `<li>${item}</li>`; });
+      html += `</ul></div></div>`;
+    });
+  }
+
+  // NOTES LOG
+  const noteCount = notes.length;
+  const notesHtml = noteCount === 0
+    ? `<div class="note-empty">No notes yet — add your first entry below.</div>`
+    : notes.map((n, ni) => `
+      <div class="note-post" id="note-post-${si}-${ti}-${ni}">
+        <div class="note-post-header">
+          <div class="note-post-title">${escHtml(n.title)}</div>
+          <div class="note-post-meta">
+            <span class="note-post-time">${n.time}</span>
+            <button class="note-post-delete" onclick="deleteNote('${key}','${si}','${ti}',${ni})">✕</button>
+          </div>
+        </div>
+        ${n.body ? `<div class="note-post-body">${escHtml(n.body)}</div>` : ''}
+      </div>`).join('');
+
+  html += `
+  <div class="notes-section" id="notes-section-${si}-${ti}">
+    <div class="notes-toggle" onclick="toggleNotes('${si}','${ti}')">
+      <span class="notes-toggle-label">Step Log</span>
+      ${hasNote ? `<span class="notes-count">${noteCount} ${noteCount === 1 ? 'entry' : 'entries'}</span>` : ''}
+      <svg class="notes-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+    <div class="notes-body">
+      <div class="notes-log" id="notes-log-${si}-${ti}">${notesHtml}</div>
+      <div class="note-composer">
+        <div class="note-composer-title">New Entry</div>
+        <input class="note-input-title" id="note-title-${si}-${ti}" placeholder="Title (e.g. Called county, Hired surveyor, Site visit)" />
+        <textarea class="note-input-body" id="note-body-${si}-${ti}" placeholder="Details, contacts, findings, next steps..."></textarea>
+        <div class="note-composer-actions">
+          <button class="btn-post-note" onclick="postNote('${key}','${si}','${ti}')">Post Entry</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+
+  html += `</div></div>`;
+  return html;
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── ACTIONS ──────────────────────────────────────────────────────────────────
+function toggleStep(stepId, event) {
+  const card = document.getElementById(stepId);
+  if (card) card.classList.toggle('open');
+}
+
+function toggleCheck(key, stepId, event) {
+  event.stopPropagation();
+  if (!currentProjectId) return;
+  const data = getProjectData(currentProjectId);
+  data.checked[key] = !data.checked[key];
+  saveProjectData(currentProjectId, data);
+  const card = document.getElementById(stepId);
+  if (card) {
+    card.classList.toggle('completed', data.checked[key]);
+    const cb = card.querySelector('.step-checkbox');
+    if (cb) cb.classList.toggle('checked', data.checked[key]);
+  }
+  const parts = key.split('-');
+  const phaseKey = parts[0];
+  const si = parseInt(parts[1]);
+  refreshSection(phaseKey, si, data);
+  updateProgress(phaseKey, data);
+}
+
+function toggleNotes(si, ti) {
+  const el = document.getElementById(`notes-section-${si}-${ti}`);
+  if (el) el.classList.toggle('notes-open');
+}
+
+function postNote(key, si, ti) {
+  if (!currentProjectId) return;
+  const titleEl = document.getElementById(`note-title-${si}-${ti}`);
+  const bodyEl = document.getElementById(`note-body-${si}-${ti}`);
+  const title = titleEl ? titleEl.value.trim() : '';
+  const body = bodyEl ? bodyEl.value.trim() : '';
+  if (!title) { titleEl && titleEl.focus(); return; }
+  const data = getProjectData(currentProjectId);
+  if (!Array.isArray(data.notes[key])) data.notes[key] = [];
+  const now = new Date();
+  const time = now.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }) + ' · ' + now.toLocaleTimeString('en-US', { hour:'numeric', minute:'2-digit' });
+  data.notes[key].unshift({ title, body, time });
+  saveProjectData(currentProjectId, data);
+  if (titleEl) titleEl.value = '';
+  if (bodyEl) bodyEl.value = '';
+  const noteCount = data.notes[key].length;
+  const hasNote = noteCount > 0;
+  const ind = document.getElementById(`note-ind-${si}-${ti}`);
+  if (ind) ind.classList.toggle('visible', hasNote);
+  const logEl = document.getElementById(`notes-log-${si}-${ti}`);
+  if (logEl) {
+    logEl.innerHTML = data.notes[key].map((n, ni) => `
+      <div class="note-post" id="note-post-${si}-${ti}-${ni}">
+        <div class="note-post-header">
+          <div class="note-post-title">${escHtml(n.title)}</div>
+          <div class="note-post-meta">
+            <span class="note-post-time">${n.time}</span>
+            <button class="note-post-delete" onclick="deleteNote('${key}','${si}','${ti}',${ni})">✕</button>
+          </div>
+        </div>
+        ${n.body ? `<div class="note-post-body">${escHtml(n.body)}</div>` : ''}
+      </div>`).join('');
+  }
+  const toggleEl = document.querySelector(`#notes-section-${si}-${ti} .notes-toggle`);
+  if (toggleEl) {
+    let countEl = toggleEl.querySelector('.notes-count');
+    if (!countEl) {
+      countEl = document.createElement('span');
+      countEl.className = 'notes-count';
+      toggleEl.insertBefore(countEl, toggleEl.querySelector('.notes-chevron'));
+    }
+    countEl.textContent = `${noteCount} ${noteCount === 1 ? 'entry' : 'entries'}`;
+  }
+  renderDashboard();
+}
+
+function deleteNote(key, si, ti, ni) {
+  if (!currentProjectId) return;
+  if (!confirm('Delete this note entry?')) return;
+  const data = getProjectData(currentProjectId);
+  if (!Array.isArray(data.notes[key])) return;
+  data.notes[key].splice(ni, 1);
+  saveProjectData(currentProjectId, data);
+  const noteCount = data.notes[key].length;
+  const hasNote = noteCount > 0;
+  const ind = document.getElementById(`note-ind-${si}-${ti}`);
+  if (ind) ind.classList.toggle('visible', hasNote);
+  const logEl = document.getElementById(`notes-log-${si}-${ti}`);
+  if (logEl) {
+    if (noteCount === 0) {
+      logEl.innerHTML = `<div class="note-empty">No notes yet — add your first entry below.</div>`;
+    } else {
+      logEl.innerHTML = data.notes[key].map((n, idx) => `
+        <div class="note-post" id="note-post-${si}-${ti}-${idx}">
+          <div class="note-post-header">
+            <div class="note-post-title">${escHtml(n.title)}</div>
+            <div class="note-post-meta">
+              <span class="note-post-time">${n.time}</span>
+              <button class="note-post-delete" onclick="deleteNote('${key}','${si}','${ti}',${idx})">✕</button>
+            </div>
+          </div>
+          ${n.body ? `<div class="note-post-body">${escHtml(n.body)}</div>` : ''}
+        </div>`).join('');
+    }
+  }
+  const toggleEl = document.querySelector(`#notes-section-${si}-${ti} .notes-toggle`);
+  if (toggleEl) {
+    let countEl = toggleEl.querySelector('.notes-count');
+    if (noteCount === 0 && countEl) countEl.remove();
+    else if (countEl) countEl.textContent = `${noteCount} ${noteCount === 1 ? 'entry' : 'entries'}`;
+  }
+  renderDashboard();
+}
+
+function toggleSection(phaseKey, si) {
+  if (!currentProjectId) return;
+  const data = getProjectData(currentProjectId);
+  if (!data.collapsed) data.collapsed = {};
+  const sectionKey = `${phaseKey}-section-${si}`;
+  const el = document.getElementById(`section-${si}`);
+  if (!el) return;
+  const isNowCollapsed = !el.classList.contains('collapsed');
+  el.classList.toggle('collapsed', isNowCollapsed);
+  data.collapsed[sectionKey] = isNowCollapsed;
+  saveProjectData(currentProjectId, data);
+}
+
+function refreshSection(phaseKey, si, data) {
+  const phase = phases[phaseKey];
+  const section = phase.sections[si];
+  const el = document.getElementById(`section-${si}`);
+  if (!el) return;
+  const allDone = section.steps.every((_, ti) => !!data.checked[`${phaseKey}-${si}-${ti}`]);
+  const stepsDone = section.steps.filter((_, ti) => !!data.checked[`${phaseKey}-${si}-${ti}`]).length;
+  el.classList.toggle('section-complete', allDone);
+  if (allDone) el.classList.add('collapsed');
+  const countEl = el.querySelector('.section-count');
+  if (countEl) countEl.textContent = `${stepsDone}/${section.steps.length} steps`;
+}
+
+function toggleIf(ifId) {
+  const el = document.getElementById(ifId);
+  if (el) el.classList.toggle('open');
+}
+
+function updateProgress(phaseKey, data) {
+  const total = getTotalSteps(phaseKey);
+  const done = getCheckedCount(phaseKey, data);
+  const pct = Math.round((done / total) * 100);
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  const pctEl = document.getElementById('progress-pct');
+  if (fill) fill.style.width = pct + '%';
+  if (label) label.textContent = `${done} of ${total} steps complete`;
+  if (pctEl) pctEl.textContent = pct + '%';
+  document.getElementById('sidebar-p1').textContent = `${done}/${total}`;
+  updateTopbarProgress(phaseKey, data);
+  renderDashboard();
+}
+
+function updateTopbarProgress(phaseKey, data) {
+  const total = getTotalSteps(phaseKey);
+  const done = getCheckedCount(phaseKey, data);
+  const pct = Math.round((done / total) * 100);
+  document.getElementById('global-progress-text').textContent = `${done} of ${total} steps complete`;
+  document.getElementById('global-pct').textContent = pct + '%';
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.getElementById('btn-new-project').addEventListener('click', openNewProjectModal);
+document.getElementById('btn-modal-cancel').addEventListener('click', closeModal);
+document.getElementById('btn-modal-save').addEventListener('click', saveProject);
+document.getElementById('project-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// Expose functions used in dynamic HTML to global scope
+window.showDashboard = showDashboard;
+window.openProject = openProject;
+window.openEditModal = openEditModal;
+window.deleteProject = deleteProject;
+window.showPhase = showPhase;
+window.toggleStep = toggleStep;
+window.toggleCheck = toggleCheck;
+window.toggleIf = toggleIf;
+window.toggleSection = toggleSection;
+window.toggleNotes = toggleNotes;
+window.postNote = postNote;
+window.deleteNote = deleteNote;
+
+showDashboard();
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
